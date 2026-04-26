@@ -31,6 +31,21 @@
           <span class="hud-icon">🕒</span>
           <span class="hud-value" id="time-value">06:00</span>
         </div>
+        <div class="hud-card hud-stat hud-rep" id="hud-rep" title="Репутация">
+          <span class="hud-icon">⭐</span>
+          <span class="hud-value">
+            <span id="rep-title">Подмастерье</span>
+            <span id="rep-progress" class="rep-bar"><span id="rep-fill"></span></span>
+          </span>
+        </div>
+        <div class="hud-card hud-stat hud-hp" id="hud-hp" title="Здоровье">
+          <span class="hud-icon">❤</span>
+          <span class="hud-value">
+            <span id="hp-text">100</span>
+            <span class="rep-bar"><span id="hp-fill"></span></span>
+          </span>
+        </div>
+        <button id="btn-sell" class="btn btn-secondary icon-btn" type="button" title="Разобрать (продать)">🗑</button>
         <button id="btn-skip-day" class="btn btn-secondary" type="button" title="Пропустить до утра">»» День</button>
         <button id="btn-menu" class="btn btn-secondary icon-btn" type="button" title="Меню">☰</button>
       </div>
@@ -38,11 +53,13 @@
       <div id="menu-panel" class="hud-panel hidden">
         <header><h2>Меню</h2><button class="icon-btn" id="btn-menu-close">×</button></header>
         <div class="menu-body">
+          <button class="btn btn-secondary" id="btn-customize">🎨 Кастомизация</button>
+          <button class="btn btn-secondary" id="btn-buildings">🏛 Здания</button>
           <button class="btn btn-secondary" id="btn-save-now">💾 Сохранить</button>
           <button class="btn btn-secondary" id="btn-load">↺ Загрузить</button>
           <button class="btn btn-secondary" id="btn-reset">⚠ Начать заново</button>
           <button class="btn btn-secondary" id="btn-toggle-help">ℹ Управление</button>
-          <p class="menu-note">Прогресс сохраняется автоматически в этом браузере.</p>
+          <p class="menu-note">Прогресс сохраняется автоматически.</p>
         </div>
       </div>
 
@@ -67,15 +84,21 @@
         <div id="catalog-items"></div>
       </div>
 
-      <div id="hud-help" class="hud-card">
+      <div id="hud-help" class="hud-card hidden">
         <strong>Управление</strong>
         <ul>
-          <li>WASD / стрелки — двигать камеру</li>
-          <li>Колесо — приближать/отдалять</li>
-          <li>ПКМ + drag — вращать вид</li>
-          <li>Q / E — поворот камеры</li>
-          <li>ЛКМ по земле — копать или ставить предмет</li>
-          <li>Двойной ЛКМ по надгробию — вписать имя</li>
+          <li><b>WASD</b> / стрелки — двигать камеру</li>
+          <li><b>Колесо</b> мыши — приближать/отдалять</li>
+          <li><b>ПКМ + drag</b> — вращать вид</li>
+          <li><b>Q / E</b> — повернуть камеру</li>
+          <li><b>1..6</b> — переключать категории каталога</li>
+          <li><b>ЛКМ</b> по земле — копать или ставить</li>
+          <li><b>Space</b> — поставить под курсором</li>
+          <li><b>R</b> — повернуть предмет на 90°</li>
+          <li><b>F</b> — принять/сдать заказ</li>
+          <li><b>T</b> — пропустить день</li>
+          <li><b>Esc</b> — отмена выбора</li>
+          <li><b>2× ЛКМ</b> по надгробию — вписать имя</li>
         </ul>
       </div>
 
@@ -93,20 +116,59 @@
           <button class="mob-btn" id="mob-zoom-out" title="Отдалить">−</button>
           <button class="mob-btn primary" id="mob-place" title="Поставить">●</button>
           <button class="mob-btn" id="mob-rotate-item" title="Повернуть предмет">↻</button>
+          <button class="mob-btn danger" id="mob-attack" title="Удар лопатой">⚔</button>
           <button class="mob-btn danger" id="mob-cancel" title="Отмена">✕</button>
         </div>
       </div>
 
-      <dialog id="modal-name">
+      <dialog id="modal-customize" class="big-modal">
+        <form method="dialog">
+          <h3>🎨 Кастомизация могильщика</h3>
+          <div class="custom-grid">
+            <section>
+              <h4>Балахон</h4>
+              <div id="custom-cloak" class="opt-row"></div>
+            </section>
+            <section>
+              <h4>Головной убор</h4>
+              <div id="custom-hat" class="opt-row"></div>
+            </section>
+            <section>
+              <h4>Инструмент</h4>
+              <div id="custom-tool" class="opt-row"></div>
+            </section>
+            <section>
+              <h4>Перк (особый навык)</h4>
+              <div id="custom-perk" class="perk-list"></div>
+            </section>
+          </div>
+          <menu><button value="cancel">Закрыть</button></menu>
+        </form>
+      </dialog>
+
+      <dialog id="modal-buildings" class="big-modal">
+        <form method="dialog">
+          <h3>🏛 Здания на кладбище</h3>
+          <div id="building-list" class="building-list"></div>
+          <menu><button value="cancel">Закрыть</button></menu>
+        </form>
+      </dialog>
+
+      <dialog id="modal-name" class="big-modal">
         <form method="dialog">
           <h3>Имя усопшего</h3>
           <input id="modal-name-input" type="text" maxlength="32" placeholder="Иван Грозный" />
+          <div id="modal-name-list" class="name-list"></div>
           <menu>
+            <button id="modal-name-random" value="random" type="button" class="btn btn-secondary">🎲 Случайно</button>
             <button value="cancel" class="btn btn-secondary">Отмена</button>
             <button id="modal-name-ok" value="ok" class="btn btn-primary">Сохранить</button>
           </menu>
         </form>
       </dialog>
+
+      <div id="sell-banner" class="hidden">🗑 Режим продажи: ЛКМ — продать (50% возврата). ПКМ или кнопка ✕ — отмена</div>
+      <div id="night-banner" class="hidden">🌙 Ночь близко — зомби лезут из могил!</div>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>

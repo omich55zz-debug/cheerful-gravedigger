@@ -1,18 +1,22 @@
 // LocalStorage save/load coordinator.
 const KEY = "cheerful-gravedigger:v1";
+const VERSION = 2;
 
 export class SaveManager {
-  constructor({ state, orders, placement, dayCycle }) {
+  constructor({ state, orders, placement, dayCycle, profile, reputation, buildings }) {
     this.state = state;
     this.orders = orders;
     this.placement = placement;
     this.dayCycle = dayCycle;
+    this.profile = profile;
+    this.reputation = reputation;
+    this.buildings = buildings;
     this._timer = null;
   }
 
   serialize() {
     return {
-      v: 1,
+      v: VERSION,
       ts: Date.now(),
       state: {
         money: this.state.money,
@@ -35,6 +39,9 @@ export class SaveManager {
         rot: p.rot,
         name: p.name,
       })),
+      profile: this.profile?.serialize() ?? null,
+      reputation: this.reputation?.serialize() ?? null,
+      buildings: this.buildings?.serialize() ?? null,
     };
   }
 
@@ -75,7 +82,9 @@ export class SaveManager {
   }
 
   apply(snapshot) {
-    if (!snapshot || snapshot.v !== 1) return false;
+    if (!snapshot) return false;
+    // Forward-compatible: accept v1 saves by ignoring missing extension fields.
+    if (snapshot.v !== 1 && snapshot.v !== 2) return false;
     this.state.money = snapshot.state.money;
     this.state.day = snapshot.state.day;
     this.state.crystals = snapshot.state.crystals;
@@ -89,6 +98,9 @@ export class SaveManager {
     for (const p of snapshot.placed || []) {
       this.placement.restorePlaced(p);
     }
+    this.profile?.apply(snapshot.profile);
+    this.reputation?.apply(snapshot.reputation);
+    this.buildings?.apply(snapshot.buildings);
     this.state.onChange?.();
     this.orders.onChange?.();
     return true;

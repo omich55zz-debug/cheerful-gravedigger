@@ -566,3 +566,306 @@ dialog menu {
   }
   #order-actions { flex-wrap: wrap; }
 }
+
+/* Pomp gauge */
+.gauge {
+  margin: 8px 0 4px;
+}
+.gauge-track {
+  position: relative;
+  height: 12px;
+  background: rgba(40, 30, 20, 0.6);
+  border-radius: 999px;
+  border: 1px solid var(--bd);
+  overflow: hidden;
+}
+.gauge-good {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, rgba(95,191,106,0.35), rgba(201,161,74,0.55), rgba(95,191,106,0.35));
+}
+.gauge-ideal {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--accent-strong);
+  transform: translateX(-1px);
+}
+.gauge-cursor {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 4px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  transform: translateX(-2px);
+  transition: left 0.2s ease;
+}
+.gauge-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Order checklist */
+.checklist {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.checklist li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  border-left: 3px solid var(--bd);
+}
+.checklist li.ok {
+  color: var(--good);
+  border-left-color: var(--good);
+}
+.checklist li.todo {
+  color: var(--warn);
+  border-left-color: var(--warn);
+}
+.checklist li > span:first-child {
+  font-weight: 700;
+  min-width: 12px;
+}
+
+/* Pulse on the "сдать заказ" button when order is ready */
+.btn.pulse:not(:disabled) {
+  animation: pulse-good 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse-good {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(95, 191, 106, 0.6); }
+  50% { box-shadow: 0 0 0 8px rgba(95, 191, 106, 0); }
+}
+
+/* Affordable / unaffordable items */
+.cat-item.unaffordable {
+  opacity: 0.45;
+  filter: grayscale(0.4);
+}
+.cat-item.unaffordable .price {
+  color: var(--bad);
+}
+
+/* ===== Reputation bar in HUD ===== */
+.hud-rep .hud-value { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+#rep-title { font-size: 0.85em; line-height: 1; }
+.rep-bar {
+  display: block;
+  width: 90px;
+  height: 6px;
+  background: #1d2028;
+  border-radius: 3px;
+  overflow: hidden;
+}
+#rep-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #c9a14a, #e8d29a);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* ===== Theme card in order ===== */
+.theme-card {
+  background: rgba(40, 24, 60, 0.55);
+  border: 1px solid rgba(140, 100, 200, 0.4);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 6px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.theme-card.matched {
+  background: rgba(40, 80, 50, 0.55);
+  border-color: rgba(110, 200, 130, 0.55);
+}
+.theme-card strong { color: #e8d29a; font-size: 0.95em; }
+.theme-card span { color: #b8c2d0; font-size: 0.85em; }
+.theme-card .theme-mul { color: #c9a14a; font-size: 0.8em; margin-top: 2px; }
+
+/* ===== Big modal (customization / buildings) ===== */
+dialog.big-modal {
+  max-width: 560px;
+  width: 90vw;
+  border: 1px solid #c9a14a;
+  border-radius: 12px;
+  background: #1a1c22;
+  color: #e8e0d2;
+  padding: 18px 20px;
+}
+dialog.big-modal::backdrop { background: rgba(0, 0, 0, 0.55); }
+dialog.big-modal h3 { margin: 0 0 12px 0; color: #e8d29a; }
+dialog.big-modal h4 { margin: 12px 0 6px 0; color: #c9a14a; font-size: 0.9em; text-transform: uppercase; letter-spacing: 0.5px; }
+dialog.big-modal menu { padding: 0; margin-top: 14px; display: flex; justify-content: flex-end; }
+dialog.big-modal button { padding: 6px 14px; }
+
+.custom-grid { display: flex; flex-direction: column; gap: 4px; max-height: 60vh; overflow-y: auto; }
+.opt-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.swatch {
+  width: 36px; height: 36px;
+  border: 2px solid #2a2e38;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.swatch:hover { transform: scale(1.08); }
+.swatch.active { border-color: #e8d29a; box-shadow: 0 0 0 2px rgba(232, 210, 154, 0.3); }
+.opt-btn {
+  background: #232730;
+  border: 1px solid #2a2e38;
+  color: #c8d0d8;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9em;
+}
+.opt-btn:hover { background: #2c313c; }
+.opt-btn.active { background: #4a3f24; border-color: #c9a14a; color: #e8d29a; }
+.perk-list { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.perk-btn {
+  background: #232730;
+  border: 1px solid #2a2e38;
+  color: #c8d0d8;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.perk-btn:hover { background: #2c313c; }
+.perk-btn.active { background: #2c4a3a; border-color: #6effd1; }
+.perk-btn strong { color: #e8d29a; font-size: 0.92em; }
+.perk-btn span { color: #b8c2d0; font-size: 0.82em; }
+
+/* ===== Buildings list ===== */
+.building-list { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto; }
+.building-card {
+  background: #20242c;
+  border: 1px solid #2a2e38;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.bld-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.bld-head > span:first-child { font-weight: 600; color: #e8d29a; }
+.bld-lvl { font-size: 0.85em; color: #c9a14a; }
+.building-card p { color: #b8c2d0; font-size: 0.88em; margin: 4px 0 8px 0; }
+.build-btn { width: 100%; }
+.badge.ok { background: #2c4a3a; color: #6effd1; }
+
+/* ===== Name picker ===== */
+.name-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 8px 0;
+  padding: 4px;
+  background: #14161c;
+  border: 1px solid #2a2e38;
+  border-radius: 6px;
+}
+.name-list button {
+  background: #232730;
+  border: 1px solid transparent;
+  color: #c8d0d8;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85em;
+  text-align: left;
+}
+.name-list button:hover { background: #2c4a3a; border-color: #6effd1; color: #e8d29a; }
+
+/* ===== Sell mode banner ===== */
+.sell-mode .cat-item.active { outline: 2px solid #d75a5a; }
+#sell-banner {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(140, 40, 40, 0.85);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.9em;
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* ===== Health / zombie HUD ===== */
+.hud-card.hud-hp {
+  background: rgba(80, 20, 20, 0.7);
+  border-color: rgba(220, 100, 100, 0.5);
+}
+#hp-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #d75a5a, #ff8b8b);
+  width: 100%;
+  transition: width 0.3s ease;
+}
+
+#night-banner {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(40, 20, 60, 0.85);
+  color: #ffd35a;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.95em;
+  z-index: 100;
+  pointer-events: none;
+  box-shadow: 0 0 20px rgba(255, 100, 100, 0.4);
+  animation: night-pulse 1.6s ease-in-out infinite;
+}
+@keyframes night-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(255, 100, 100, 0.4); }
+  50% { box-shadow: 0 0 35px rgba(255, 50, 50, 0.7); }
+}
+
+/* ===== Compact menu drawer ===== */
+.hud-menu-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 280px;
+  background: rgba(20, 22, 28, 0.97);
+  border-left: 1px solid #2a2e38;
+  padding: 16px;
+  z-index: 50;
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hud-menu-drawer.open { transform: translateX(0); }
+.hud-menu-drawer header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px;
+}
+.hud-menu-drawer h2 { margin: 0; font-size: 1.1em; color: #e8d29a; }

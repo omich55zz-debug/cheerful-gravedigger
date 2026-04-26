@@ -2,13 +2,15 @@ import * as THREE from "three";
 import { buildItemMesh } from "./models.js";
 import { getItem } from "./items.js";
 import { makeNameSprite } from "../ui/labels.js";
+import { NAME_PRESETS, randomName } from "./names.js";
 
 export class Placement {
-  constructor({ scene, grid, state, camera }) {
+  constructor({ scene, grid, state, camera, profile }) {
     this.scene = scene;
     this.grid = grid;
     this.state = state;
     this.camera = camera;
+    this.profile = profile || null;
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
     this.activeItemId = null;
@@ -42,9 +44,19 @@ export class Placement {
     this.ghostRotation += Math.PI / 2;
   }
 
+  priceFor(item) {
+    if (!item) return 0;
+    let p = item.price;
+    const perk = this.profile?.perk;
+    if (perk === "fast_dig" && item.id === "grave") p *= 0.5;
+    if (perk === "cheap_items") p *= 0.9;
+    return Math.max(1, Math.round(p));
+  }
+
   placeAtCenter() {
     if (!this.activeItemId) return;
-    this._useScreenCenter = true;
+    // Prefer last mouse position on desktop; fall back to screen center on mobile.
+    if (!this._lastEvent) this._useScreenCenter = true;
     const cell = this._mouseToCell();
     this._useScreenCenter = false;
     if (!cell) return;
@@ -53,11 +65,12 @@ export class Placement {
       this._toast("Здесь нельзя разместить", "bad");
       return;
     }
-    if (!this.state.spend(item.price)) {
+    const cost = this.priceFor(item);
+    if (!this.state.spend(cost)) {
       this._toast("Не хватает золота", "bad");
       return;
     }
-    this._place(item, cell.cx, cell.cz, this.ghostRotation);
+    this._place(item, cell.cx, cell.cz, this.ghostRotation, cost);
   }
 
   setOrderManager(om) {
@@ -93,6 +106,66 @@ export class Placement {
 
   setMobileMode(on) {
     this._mobileMode = !!on;
+  }
+
+  setSellMode(on) {
+    this.sellMode = !!on;
+    if (this.sellMode) this.cancel();
+    document.body.classList.toggle("sell-mode", this.sellMode);
+    const banner = document.getElementById("sell-banner");
+    if (banner) banner.classList.toggle("hidden", !this.sellMode);
+  }
+
+  toggleSellMode() {
+    this.setSellMode(!this.sellMode);
+  }
+
+  _placedAt(cx, cz) {
+    return this.placed.find((p) => {
+      const dx = cx - p.cell.cx;
+      const dz = cz - p.cell.cz;
+      return dx >= 0 && dx < p.w && dz >= 0 && dz < p.d;
+    });
+  }
+
+  sellAtCell(cx, cz) {
+    const entry = this._placedAt(cx, cz);
+    if (!entry) return false;
+    const item = getItem(entry.itemId);
+    // Don't sell active order's grave/tombstone — would break order state.
+    const cur = this.orderManager?.current;
+    if (cur) {
+      if (entry.id === cur.graveId) {
+        this._toast("Нельзя продать могилу текущего заказа", "bad");
+        return false;
+      }
+      if (item.cat === "tombstone") {
+        const grave = this.graveForCurrentOrder();
+        if (grave && this.tombstoneOnGrave(grave)?.id === entry.id) {
+          this._toast("Нельзя продать надгробие текущего заказа", "bad");
+          return false;
+        }
+      }
+    }
+    const refund = Math.max(1, Math.round(item.price * 0.5));
+    this.state.earn(refund);
+    // Free grid cells.
+    for (let i = 0; i < entry.w; i++) {
+      for (let j = 0; j < entry.d; j++) {
+        const v = this.grid.get(entry.cell.cx + i, entry.cell.cz + j);
+        if (v === entry.id) this.grid.set(entry.cell.cx + i, entry.cell.cz + j, null);
+      }
+    }
+    this.effects?.burst(entry.mesh.position, {
+      color: 0x8b6f4a, count: 14, speed: 1.4, gravity: -3, size: 0.09, life: 0.6,
+    });
+    this.scene.remove(entry.mesh);
+    disposeTree(entry.mesh);
+    const idx = this.placed.indexOf(entry);
+    if (idx >= 0) this.placed.splice(idx, 1);
+    this._toast(`Продано: +${refund} зол`, "good");
+    this.onMutate?.();
+    return true;
   }
 
   update() {
@@ -143,6 +216,11 @@ export class Placement {
     if (e.button !== 0) return;
     if (e.target.id !== "scene") return;
     this._lastEvent = e;
+    if (this.sellMode) {
+      const cell = this._mouseToCell();
+      if (cell) this.sellAtCell(cell.cx, cell.cz);
+      return;
+    }
     if (!this.activeItemId) return;
     const cell = this._mouseToCell();
     if (!cell) return;
@@ -151,7 +229,8 @@ export class Placement {
       this._toast("Здесь нельзя разместить", "bad");
       return;
     }
-    if (!this.state.spend(item.price)) {
+    const cost = this.priceFor(item);
+    if (!this.state.spend(cost)) {
       this._toast("Не хватает золота", "bad");
       return;
     }
@@ -200,13 +279,24 @@ export class Placement {
     return true;
   }
 
-  _place(item, cx, cz, rot) {
+  _place(item, cx, cz, rot, paidCost) {
+    const cost = paidCost ?? this.priceFor(item);
     const mesh = buildItemMesh(item.id);
     const c = this.grid.cellCenter(cx, cz);
     mesh.position.set(c.x, 0, c.z);
     mesh.rotation.y = rot;
     this.scene.add(mesh);
     const id = `pl-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`;
+    // Effect: dust burst when digging a grave, sparkle when placing decor.
+    if (item.id === "grave") {
+      this.effects?.burst({ x: c.x, y: 0, z: c.z }, {
+        color: 0x8b6f4a, count: 18, speed: 1.6, gravity: -3, size: 0.1, life: 0.7,
+      });
+    } else {
+      this.effects?.burst({ x: c.x, y: 0.1, z: c.z }, {
+        color: 0xffd35a, count: 8, speed: 1.2, gravity: -1.5, size: 0.05, life: 0.5,
+      });
+    }
     const entry = {
       id,
       itemId: item.id,
@@ -234,9 +324,9 @@ export class Placement {
 
     if (this.orderManager?.current) {
       if (item.id === "grave") {
-        this.orderManager.attachGrave(id, item.price);
+        this.orderManager.attachGrave(id, cost);
       } else {
-        this.orderManager.recordPlacement(item);
+        this.orderManager.recordPlacement({ ...item, price: cost });
       }
     }
     this.onMutate?.();
@@ -249,6 +339,8 @@ export class Placement {
   _renameTombstone(entry, silent = false) {
     const dlg = document.getElementById("modal-name");
     const input = document.getElementById("modal-name-input");
+    const list = document.getElementById("modal-name-list");
+    const rnd = document.getElementById("modal-name-random");
     input.value = entry.name || "";
     const order = this.orderManager?.current;
     if (order && !entry.name) input.placeholder = order.deceasedName;
@@ -257,8 +349,29 @@ export class Placement {
       if (v != null && v.trim()) this._setTombstoneName(entry, v.trim());
       return;
     }
+    if (list) {
+      list.innerHTML = "";
+      const candidates = order?.deceasedName ? [order.deceasedName, ...NAME_PRESETS] : NAME_PRESETS;
+      const seen = new Set();
+      for (const n of candidates) {
+        if (seen.has(n)) continue;
+        seen.add(n);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = n;
+        b.addEventListener("click", () => {
+          input.value = n;
+        });
+        list.appendChild(b);
+      }
+    }
+    const onRandom = () => {
+      input.value = randomName();
+    };
+    rnd?.addEventListener("click", onRandom);
     const onClose = () => {
       dlg.removeEventListener("close", onClose);
+      rnd?.removeEventListener("click", onRandom);
       if (dlg.returnValue === "ok") {
         const v = input.value.trim() || input.placeholder;
         if (v) this._setTombstoneName(entry, v);
@@ -325,12 +438,14 @@ export class Placement {
 
   tombstoneOnGrave(grave) {
     if (!grave) return null;
-    return this.placed.find(
-      (p) =>
-        getItem(p.itemId).cat === "tombstone" &&
-        p.cell.cx === grave.cell.cx &&
-        p.cell.cz === grave.cell.cz
-    );
+    // Accept tombstones placed within the grave's footprint or in any of the
+    // 8 surrounding cells — close enough to "belong" to that grave.
+    return this.placed.find((p) => {
+      if (getItem(p.itemId).cat !== "tombstone") return false;
+      const dx = p.cell.cx - grave.cell.cx;
+      const dz = p.cell.cz - grave.cell.cz;
+      return dx >= -1 && dx <= grave.w && dz >= -1 && dz <= grave.d;
+    });
   }
 
   hasNamedTombstoneForCurrentOrder() {
