@@ -11,7 +11,9 @@ import { OrderManager } from "./game/orders.js";
 import { Placement } from "./game/placement.js";
 import { DayCycle } from "./game/dayCycle.js";
 import { CATALOG, getItem } from "./game/items.js";
+import { SaveManager } from "./game/save.js";
 import { initUI } from "./ui/ui.js";
+import { initMobileControls } from "./ui/mobile.js";
 
 const canvas = document.getElementById("scene");
 const { renderer, scene, sky } = createScene(canvas);
@@ -27,6 +29,8 @@ const player = new Player(scene);
 const dog = new Dog(scene);
 const dayCycle = new DayCycle(scene, sky);
 
+const save = new SaveManager({ state, orders, placement, dayCycle });
+
 const ui = initUI({
   state,
   orders,
@@ -34,22 +38,45 @@ const ui = initUI({
   catalog: CATALOG,
   getItem,
   dayCycle,
+  save,
 });
 
-placement.onMutate = () => ui.refreshOrder();
-state.onChange = () => ui.refreshHUD();
-orders.onChange = () => ui.refreshOrder();
+initMobileControls({ camera, placement });
+
+placement.onMutate = () => {
+  ui.refreshOrder();
+  save.saveSoon();
+};
+state.onChange = () => {
+  ui.refreshHUD();
+  save.saveSoon();
+};
+orders.onChange = () => {
+  ui.refreshOrder();
+  save.saveSoon();
+};
 dayCycle.onTick = (info) => {
   ui.setTime(info);
   if (info.dayChanged) {
     orders.tickDay();
     ui.refreshOrder();
+    save.saveSoon();
   }
 };
 
-orders.start();
+const snapshot = save.load();
+if (snapshot) {
+  save.apply(snapshot);
+} else {
+  orders.start();
+}
 ui.refreshHUD();
 ui.refreshOrder();
+
+window.addEventListener("beforeunload", () => save.save());
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") save.save();
+});
 
 const clock = new THREE.Clock();
 

@@ -1,10 +1,13 @@
 import * as THREE from "three";
+import { grassTexture, dirtTexture, woodTexture, stoneTexture, marbleTexture } from "./textures.js";
 
 export function buildWorld(scene, grid) {
   const groundSize = grid.size * grid.cell;
   const groundGeo = new THREE.PlaneGeometry(groundSize, groundSize, 1, 1);
+  const grassMap = grassTexture();
   const groundMat = new THREE.MeshStandardMaterial({
-    color: 0x4a5a36,
+    map: grassMap,
+    color: 0xffffff,
     roughness: 0.95,
     metalness: 0,
   });
@@ -14,9 +17,11 @@ export function buildWorld(scene, grid) {
   ground.name = "ground";
   scene.add(ground);
 
+  const dirtMap = dirtTexture();
+  dirtMap.repeat.set(3, 18);
   const dirtPath = new THREE.Mesh(
     new THREE.PlaneGeometry(6, groundSize),
-    new THREE.MeshStandardMaterial({ color: 0x6b563a, roughness: 1 })
+    new THREE.MeshStandardMaterial({ map: dirtMap, roughness: 1 })
   );
   dirtPath.rotation.x = -Math.PI / 2;
   dirtPath.position.y = 0.02;
@@ -43,8 +48,10 @@ function buildFence(groundSize) {
   const half = groundSize / 2;
   const postGeo = new THREE.BoxGeometry(0.2, 1.4, 0.2);
   const railGeo = new THREE.BoxGeometry(2, 0.12, 0.08);
+  const woodMap = woodTexture();
   const mat = new THREE.MeshStandardMaterial({
-    color: 0x3b3024,
+    map: woodMap,
+    color: 0x6c4f3a,
     roughness: 0.9,
   });
   const step = 2;
@@ -113,8 +120,10 @@ function buildTrees(groundSize) {
 
 function buildChapel() {
   const group = new THREE.Group();
+  const stoneMap = stoneTexture();
   const wallMat = new THREE.MeshStandardMaterial({
-    color: 0x8a7e6a,
+    map: stoneMap,
+    color: 0xb6ada1,
     roughness: 0.9,
   });
   const roofMat = new THREE.MeshStandardMaterial({

@@ -111,6 +111,9 @@ export function createCameraRig(canvas) {
     lastPinchDist = 0;
   });
 
+  // Touch joystick / button-driven inputs (set externally each frame).
+  const ext = { mx: 0, my: 0, rotL: 0, rotR: 0, zoomIn: 0, zoomOut: 0 };
+
   function update(dt) {
     const speed = (distance * 0.6) * dt;
     const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
@@ -127,12 +130,28 @@ export function createCameraRig(canvas) {
     if (keys.has("KeyQ")) yaw += dt * 1.4;
     if (keys.has("KeyE")) yaw -= dt * 1.4;
 
+    if (ext.mx) target.addScaledVector(right, ext.mx * speed);
+    if (ext.my) target.addScaledVector(forward, -ext.my * speed);
+    if (ext.rotL) yaw += dt * 1.4 * ext.rotL;
+    if (ext.rotR) yaw -= dt * 1.4 * ext.rotR;
+    if (ext.zoomIn) distance = THREE.MathUtils.clamp(distance * (1 - dt * 0.8 * ext.zoomIn), minDist, maxDist);
+    if (ext.zoomOut) distance = THREE.MathUtils.clamp(distance * (1 + dt * 0.8 * ext.zoomOut), minDist, maxDist);
+
     const r = distance;
     const x = target.x + r * Math.cos(pitch) * Math.sin(yaw);
     const y = target.y + r * Math.sin(pitch);
     const z = target.z + r * Math.cos(pitch) * Math.cos(yaw);
     camera.position.set(x, y, z);
     camera.lookAt(target);
+  }
+
+  function setMobileInput(input) {
+    ext.mx = input.mx ?? 0;
+    ext.my = input.my ?? 0;
+    ext.rotL = input.rotL ?? 0;
+    ext.rotR = input.rotR ?? 0;
+    ext.zoomIn = input.zoomIn ?? 0;
+    ext.zoomOut = input.zoomOut ?? 0;
   }
 
   function onResize() {
@@ -145,6 +164,7 @@ export function createCameraRig(canvas) {
     target,
     update,
     onResize,
+    setMobileInput,
     get yaw() {
       return yaw;
     },

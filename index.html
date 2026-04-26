@@ -19,19 +19,31 @@
       <canvas id="scene"></canvas>
 
       <div id="hud-top">
-        <div class="hud-card" id="hud-money">
-          <span class="hud-label">Золото</span>
+        <div class="hud-card hud-stat" id="hud-money" title="Золото">
+          <span class="hud-icon">⚜</span>
           <span class="hud-value" id="money-value">0</span>
         </div>
-        <div class="hud-card" id="hud-day">
-          <span class="hud-label">День</span>
+        <div class="hud-card hud-stat" id="hud-day" title="День">
+          <span class="hud-icon">☀</span>
           <span class="hud-value" id="day-value">1</span>
         </div>
-        <div class="hud-card" id="hud-time">
-          <span class="hud-label">Время</span>
+        <div class="hud-card hud-stat" id="hud-time" title="Время">
+          <span class="hud-icon">🕒</span>
           <span class="hud-value" id="time-value">06:00</span>
         </div>
-        <button id="btn-skip-day" class="btn btn-secondary" type="button" title="Пропустить до утра">Пропустить день</button>
+        <button id="btn-skip-day" class="btn btn-secondary" type="button" title="Пропустить до утра">»» День</button>
+        <button id="btn-menu" class="btn btn-secondary icon-btn" type="button" title="Меню">☰</button>
+      </div>
+
+      <div id="menu-panel" class="hud-panel hidden">
+        <header><h2>Меню</h2><button class="icon-btn" id="btn-menu-close">×</button></header>
+        <div class="menu-body">
+          <button class="btn btn-secondary" id="btn-save-now">💾 Сохранить</button>
+          <button class="btn btn-secondary" id="btn-load">↺ Загрузить</button>
+          <button class="btn btn-secondary" id="btn-reset">⚠ Начать заново</button>
+          <button class="btn btn-secondary" id="btn-toggle-help">ℹ Управление</button>
+          <p class="menu-note">Прогресс сохраняется автоматически в этом браузере.</p>
+        </div>
       </div>
 
       <div id="hud-order" class="hud-card hud-panel">
@@ -68,6 +80,22 @@
       </div>
 
       <div id="toast-host"></div>
+
+      <div id="mobile-controls" aria-hidden="true">
+        <div id="mobile-joystick" class="joystick">
+          <div class="joystick-base"></div>
+          <div class="joystick-knob"></div>
+        </div>
+        <div id="mobile-actions">
+          <button class="mob-btn" id="mob-rot-l" title="Повернуть налево">⟲</button>
+          <button class="mob-btn" id="mob-rot-r" title="Повернуть направо">⟳</button>
+          <button class="mob-btn" id="mob-zoom-in" title="Приблизить">＋</button>
+          <button class="mob-btn" id="mob-zoom-out" title="Отдалить">−</button>
+          <button class="mob-btn primary" id="mob-place" title="Поставить">●</button>
+          <button class="mob-btn" id="mob-rotate-item" title="Повернуть предмет">↻</button>
+          <button class="mob-btn danger" id="mob-cancel" title="Отмена">✕</button>
+        </div>
+      </div>
 
       <dialog id="modal-name">
         <form method="dialog">

@@ -1,6 +1,6 @@
 import { CATEGORIES, CATALOG, getItem } from "../game/items.js";
 
-export function initUI({ state, orders, placement, dayCycle }) {
+export function initUI({ state, orders, placement, dayCycle, save }) {
   placement.setOrderManager(orders);
 
   const moneyEl = document.getElementById("money-value");
@@ -138,6 +138,34 @@ export function initUI({ state, orders, placement, dayCycle }) {
   btnSkip.addEventListener("click", () => {
     dayCycle.skipDay();
     toast("Прошёл день", "");
+  });
+
+  // Menu / save controls
+  const menuPanel = document.getElementById("menu-panel");
+  const helpPanel = document.getElementById("hud-help");
+  document.getElementById("btn-menu")?.addEventListener("click", () => {
+    menuPanel?.classList.toggle("hidden");
+  });
+  document.getElementById("btn-menu-close")?.addEventListener("click", () => {
+    menuPanel?.classList.add("hidden");
+  });
+  document.getElementById("btn-save-now")?.addEventListener("click", () => {
+    save?.save();
+    toast("Прогресс сохранён", "good");
+  });
+  document.getElementById("btn-load")?.addEventListener("click", () => {
+    if (window.confirm("Загрузить последнее сохранение? Текущая партия будет потеряна.")) {
+      window.location.reload();
+    }
+  });
+  document.getElementById("btn-reset")?.addEventListener("click", () => {
+    if (window.confirm("Стереть прогресс и начать заново?")) {
+      save?.reset();
+      window.location.reload();
+    }
+  });
+  document.getElementById("btn-toggle-help")?.addEventListener("click", () => {
+    helpPanel?.classList.toggle("hidden");
   });
 
   buildTabs();

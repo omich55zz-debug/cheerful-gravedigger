@@ -35,6 +35,29 @@ export class Placement {
         this.ghostRotation += Math.PI / 2;
       }
     });
+    this._useScreenCenter = false;
+  }
+
+  rotateGhost() {
+    this.ghostRotation += Math.PI / 2;
+  }
+
+  placeAtCenter() {
+    if (!this.activeItemId) return;
+    this._useScreenCenter = true;
+    const cell = this._mouseToCell();
+    this._useScreenCenter = false;
+    if (!cell) return;
+    const item = getItem(this.activeItemId);
+    if (!this._canPlace(cell.cx, cell.cz, item.size[0], item.size[1])) {
+      this._toast("Здесь нельзя разместить", "bad");
+      return;
+    }
+    if (!this.state.spend(item.price)) {
+      this._toast("Не хватает золота", "bad");
+      return;
+    }
+    this._place(item, cell.cx, cell.cz, this.ghostRotation);
   }
 
   setOrderManager(om) {
@@ -68,9 +91,16 @@ export class Placement {
     this.ghostRotation = 0;
   }
 
+  setMobileMode(on) {
+    this._mobileMode = !!on;
+  }
+
   update() {
     if (!this.activeItemId || !this.ghost) return;
+    const wasCentered = this._useScreenCenter;
+    if (this._mobileMode && !this._lastEvent) this._useScreenCenter = true;
     const cell = this._mouseToCell();
+    this._useScreenCenter = wasCentered;
     if (!cell) return;
     const item = getItem(this.activeItemId);
     const c = this.grid.cellCenter(cell.cx, cell.cz);
@@ -88,10 +118,15 @@ export class Placement {
   }
 
   _mouseToCell() {
-    if (!this._lastEvent) return null;
-    const rect = this._lastEvent.target.getBoundingClientRect();
-    this.pointer.x = ((this._lastEvent.clientX - rect.left) / rect.width) * 2 - 1;
-    this.pointer.y = -((this._lastEvent.clientY - rect.top) / rect.height) * 2 + 1;
+    if (this._useScreenCenter) {
+      this.pointer.x = 0;
+      this.pointer.y = 0;
+    } else {
+      if (!this._lastEvent) return null;
+      const rect = this._lastEvent.target.getBoundingClientRect();
+      this.pointer.x = ((this._lastEvent.clientX - rect.left) / rect.width) * 2 - 1;
+      this.pointer.y = -((this._lastEvent.clientY - rect.top) / rect.height) * 2 + 1;
+    }
     this.raycaster.setFromCamera(this.pointer, this.camera.camera);
     const hit = this.raycaster.ray.intersectPlane(this._groundPlane, this._mouseWorld);
     if (!hit) return null;
@@ -246,6 +281,40 @@ export class Placement {
     entry.label = sprite;
     this._toast(`Имя записано: ${name}`, "good");
     this.onMutate?.();
+  }
+
+  restorePlaced(p) {
+    const item = getItem(p.itemId);
+    if (!item) return;
+    const mesh = buildItemMesh(p.itemId);
+    const c = this.grid.cellCenter(p.cell.cx, p.cell.cz);
+    mesh.position.set(c.x, 0, c.z);
+    mesh.rotation.y = p.rot || 0;
+    this.scene.add(mesh);
+    const entry = {
+      id: p.id,
+      itemId: p.itemId,
+      mesh,
+      cell: { cx: p.cell.cx, cz: p.cell.cz },
+      w: item.size[0],
+      d: item.size[1],
+      rot: p.rot || 0,
+      name: p.name || null,
+      label: null,
+    };
+    for (let i = 0; i < item.size[0]; i++) {
+      for (let j = 0; j < item.size[1]; j++) {
+        const cur = this.grid.get(p.cell.cx + i, p.cell.cz + j);
+        if (!cur) this.grid.set(p.cell.cx + i, p.cell.cz + j, p.id);
+      }
+    }
+    this.placed.push(entry);
+    if (entry.name) {
+      const sprite = makeNameSprite(entry.name);
+      sprite.position.set(0, 1.55, 0);
+      entry.mesh.add(sprite);
+      entry.label = sprite;
+    }
   }
 
   graveForCurrentOrder() {

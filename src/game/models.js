@@ -1,13 +1,41 @@
 import * as THREE from "three";
+import {
+  stoneTexture,
+  marbleTexture,
+  woodTexture,
+  ironTexture,
+  dirtTexture,
+  pathTexture,
+  grassTexture,
+} from "../world/textures.js";
 
-const stoneMat = new THREE.MeshStandardMaterial({ color: 0x8a8c8e, roughness: 0.95 });
-const darkStone = new THREE.MeshStandardMaterial({ color: 0x5b5d60, roughness: 0.95 });
-const marbleMat = new THREE.MeshStandardMaterial({ color: 0xe2dfd5, roughness: 0.5, metalness: 0.05 });
-const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.9 });
-const ironMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 0.6, metalness: 0.4 });
-const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a14a, roughness: 0.4, metalness: 0.6 });
-const dirtMat = new THREE.MeshStandardMaterial({ color: 0x4a3825, roughness: 1 });
-const grassMat = new THREE.MeshStandardMaterial({ color: 0x5a7a40, roughness: 0.95 });
+function makeMat(opts) {
+  // Helper that clones the cached texture so per-mesh repeat doesn't bleed.
+  const m = new THREE.MeshStandardMaterial({
+    color: opts.color ?? 0xffffff,
+    roughness: opts.roughness ?? 0.9,
+    metalness: opts.metalness ?? 0,
+  });
+  if (opts.map) {
+    const tex = opts.map.clone();
+    tex.needsUpdate = true;
+    if (opts.repeat) tex.repeat.set(opts.repeat[0], opts.repeat[1]);
+    m.map = tex;
+  }
+  return m;
+}
+
+const stoneMat = makeMat({ map: stoneTexture(), color: 0xb6b8b9, roughness: 0.85, repeat: [1, 2] });
+const darkStone = makeMat({ map: stoneTexture(), color: 0x6f7174, roughness: 0.95, repeat: [1, 1] });
+const marbleMat = makeMat({ map: marbleTexture(), color: 0xf2efe6, roughness: 0.45, metalness: 0.05, repeat: [1, 2] });
+const woodMat = makeMat({ map: woodTexture(), color: 0x8a5a30, roughness: 0.9, repeat: [1, 2] });
+const ironMat = makeMat({ map: ironTexture(), color: 0x4c4e52, roughness: 0.55, metalness: 0.5, repeat: [1, 1] });
+const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a14a, roughness: 0.35, metalness: 0.7 });
+const dirtMat = makeMat({ map: dirtTexture(), color: 0x6f523a, roughness: 1, repeat: [1, 1] });
+const grassMat = makeMat({ map: grassTexture(), color: 0x7e9c4a, roughness: 0.95, repeat: [1, 1] });
+const pathStoneMat = makeMat({ map: pathTexture(), color: 0xc8c4b9, roughness: 0.9, repeat: [1, 1] });
+const pathMarbleMat = makeMat({ map: marbleTexture(), color: 0xeae6da, roughness: 0.55, repeat: [1, 1] });
+const pathDirtMat = makeMat({ map: dirtTexture(), color: 0x80623f, roughness: 1, repeat: [1, 1] });
 
 const flowerColors = {
   flower_white: 0xeeeeee,
@@ -44,11 +72,11 @@ export function buildItemMesh(itemId) {
     case "fence_iron":
       return buildFenceIron();
     case "path_dirt":
-      return buildPath(0x6b563a);
+      return buildPathTextured(pathDirtMat);
     case "path_stone":
-      return buildPath(0x8d8b86, true);
+      return buildPathTextured(pathStoneMat, true);
     case "path_marble":
-      return buildPath(0xeae6da, true);
+      return buildPathTextured(pathMarbleMat, true);
     case "lantern":
       return buildLantern();
     case "bench":
@@ -277,6 +305,13 @@ function buildPath(colorHex, isStone = false) {
     color: colorHex,
     roughness: isStone ? 0.7 : 1,
   });
+  const tile = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.06, 1.9), mat);
+  tile.position.y = 0.03;
+  tile.receiveShadow = true;
+  return tile;
+}
+
+function buildPathTextured(mat) {
   const tile = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.06, 1.9), mat);
   tile.position.y = 0.03;
   tile.receiveShadow = true;
