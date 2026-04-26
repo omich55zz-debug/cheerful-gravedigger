@@ -135,7 +135,9 @@ body,
 #order-body .row {
   display: flex;
   justify-content: space-between;
-  padding: 2px 0;
+  align-items: baseline;
+  gap: 12px;
+  padding: 4px 0;
   border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
 }
 
