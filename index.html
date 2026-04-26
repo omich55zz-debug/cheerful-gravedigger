@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/skull.svg" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#c9a14a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Могильщик" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="description" content="3D симулятор кладбища: принимай заказы, копай могилы, обустраивай место упокоения" />
+    <title>Весёлый Могильщик</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene"></canvas>
+
+      <div id="hud-top">
+        <div class="hud-card" id="hud-money">
+          <span class="hud-label">Золото</span>
+          <span class="hud-value" id="money-value">0</span>
+        </div>
+        <div class="hud-card" id="hud-day">
+          <span class="hud-label">День</span>
+          <span class="hud-value" id="day-value">1</span>
+        </div>
+        <div class="hud-card" id="hud-time">
+          <span class="hud-label">Время</span>
+          <span class="hud-value" id="time-value">06:00</span>
+        </div>
+        <button id="btn-skip-day" class="btn btn-secondary" type="button" title="Пропустить до утра">Пропустить день</button>
+      </div>
+
+      <div id="hud-order" class="hud-card hud-panel">
+        <header>
+          <h2>Текущий заказ</h2>
+          <span id="order-deadline" class="badge">—</span>
+        </header>
+        <div id="order-body">Нет активных заказов</div>
+        <div id="order-actions">
+          <button id="btn-take-order" class="btn btn-primary" type="button">Принять заказ</button>
+          <button id="btn-finish-order" class="btn btn-success" type="button" disabled>Сдать заказ</button>
+        </div>
+      </div>
+
+      <div id="catalog" class="hud-panel">
+        <header>
+          <h2>Каталог</h2>
+          <span class="hint">ЛКМ — поставить · ПКМ — повернуть · Esc — отмена</span>
+        </header>
+        <div id="catalog-tabs"></div>
+        <div id="catalog-items"></div>
+      </div>
+
+      <div id="hud-help" class="hud-card">
+        <strong>Управление</strong>
+        <ul>
+          <li>WASD / стрелки — двигать камеру</li>
+          <li>Колесо — приближать/отдалять</li>
+          <li>ПКМ + drag — вращать вид</li>
+          <li>Q / E — поворот камеры</li>
+          <li>ЛКМ по земле — копать или ставить предмет</li>
+          <li>Двойной ЛКМ по надгробию — вписать имя</li>
+        </ul>
+      </div>
+
+      <div id="toast-host"></div>
+
+      <dialog id="modal-name">
+        <form method="dialog">
+          <h3>Имя усопшего</h3>
+          <input id="modal-name-input" type="text" maxlength="32" placeholder="Иван Грозный" />
+          <menu>
+            <button value="cancel" class="btn btn-secondary">Отмена</button>
+            <button id="modal-name-ok" value="ok" class="btn btn-primary">Сохранить</button>
+          </menu>
+        </form>
+      </dialog>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

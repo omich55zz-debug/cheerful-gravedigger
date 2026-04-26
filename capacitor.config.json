@@ -1,0 +1,11 @@
+{
+  "appId": "ru.omich55zz.cheerfulgravedigger",
+  "appName": "Весёлый Могильщик",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
